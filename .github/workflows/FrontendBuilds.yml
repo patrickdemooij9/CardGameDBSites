@@ -14,14 +14,17 @@ jobs:
             worker_name: aidalondb
             site_id: aidalondb
             api_base_url: https://api.aidalon-db.com
+            site_url: https://aidalon-db.com
           - name: sw-unlimited-db
             worker_name: sw-unlimited-db
             site_id: sw-unlimited-db
             api_base_url: https://api.sw-unlimited-db.com
+            site_url: https://sw-unlimited-db.com
           - name: singularity-db
             worker_name: singularity-db
             site_id: singularity-db
             api_base_url: https://api.singularity-db.com
+            site_url: https://singularity-db.com
 
     name: Deploy ${{ matrix.site.name }}
     defaults:
@@ -60,3 +63,14 @@ jobs:
             --var "API_BASE_URL:${{ matrix.site.api_base_url }}" \
             --var "NUXT_SPROUT_FORMS_BASE_URL:${{ matrix.site.api_base_url }}" \
             --var "NUXT_PUBLIC_SITE_ID:${{ matrix.site.site_id }}"
+
+      - name: Purge page cache
+        env:
+          CACHE_PURGE_SECRET: ${{ secrets.CACHE_PURGE_SECRET }}
+        run: |
+          # Give the new worker version time to roll out so old versions don't re-cache stale pages.
+          sleep 15
+          curl --fail-with-body -sS -X POST \
+            -H "x-purge-secret: $CACHE_PURGE_SECRET" \
+            --retry 3 --retry-all-errors --retry-delay 5 \
+            "${{ matrix.site.site_url }}/api/cache/purge"

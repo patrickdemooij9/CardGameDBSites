@@ -122,7 +122,7 @@ namespace SkytearHorde.Business.Services.Search
             {
                 searcher.And().GroupedOr(["VariantType"], query.VariantTypeIds.Select(id => id.ToString()).ToArray());
             }
-            if (!query.IncludeHideFromDeck)
+            if (!query.IncludeHideFromDeck || query.LegalForDeckTypeId.HasValue)
             {
                 searcher.And().Field("DecksOnly", 1.ToString());
             }

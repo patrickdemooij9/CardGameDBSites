@@ -79,5 +79,12 @@ namespace SkytearHorde.Entities.Generated
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
 		[ImplementPropertyType("value")]
 		public virtual string Value => this.Value<string>(_publishedValueFallback, "value");
+		///<summary>
+		/// Then By
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "17.7.1+4b0184a")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("thenBy")]
+		public virtual global::Umbraco.Cms.Core.Models.Blocks.BlockListModel ThenBy => this.Value<global::Umbraco.Cms.Core.Models.Blocks.BlockListModel>(_publishedValueFallback, "thenBy");
 	}
 }

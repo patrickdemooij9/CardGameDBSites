@@ -45,7 +45,7 @@ namespace SkytearHorde.ViewComponents
 
             var ownedFilter = model.Config.Filters.FirstOrDefault(it => it.Alias == "collection");
 
-            var allCards = GetCards([.. model.Config.Filters], model.SearchQuery, page.Id, model.SortBy is null ? [] : [new CardSorting(model.SortBy)]);
+            var allCards = GetCards([.. model.Config.Filters], model.SearchQuery, page.Id, model.SortBy is null ? [] : [.. _settingsService.GetOverviewSorting(model.SortBy)]);
             var collectionCards = GetCollectionCards(allCards);
 
             var filteredCards = new List<CollectionCardItemViewModel>();

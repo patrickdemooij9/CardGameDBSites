@@ -16,16 +16,18 @@ namespace SkytearHorde.Business.DataSources.Overview
         private readonly ISiteService _siteService;
         private readonly CardService _cardService;
         private readonly MemberInfoService _memberInfoService;
+        private readonly SettingsService _settingsService;
 
         public OverviewDataSourceKey SourceKey => OverviewDataSourceKey.CollectionSetDetail;
 
         public string ViewComponentName => "CardOverviewData";
 
-        public CollectionSetDetailDataSource(ISiteService siteService, CardService cardService, MemberInfoService memberInfoService)
+        public CollectionSetDetailDataSource(ISiteService siteService, CardService cardService, MemberInfoService memberInfoService, SettingsService settingsService)
         {
             _siteService = siteService;
             _cardService = cardService;
             _memberInfoService = memberInfoService;
+            _settingsService = settingsService;
         }
 
         public OverviewDataSourceConfig GetConfig(IPublishedContent page)
@@ -38,7 +40,7 @@ namespace SkytearHorde.Business.DataSources.Overview
 
             var filters = new List<FilterViewModel>();
 
-            foreach (var filter in overview.SetFilters.ToItems<OverviewFilter>())
+            foreach (var filter in _settingsService.GetOverviewFilters().Where(it => !it.IsExpansionFilter))
             {
                 var abilityName = filter.GetFilterAlias();
 
@@ -68,7 +70,7 @@ namespace SkytearHorde.Business.DataSources.Overview
                 filters.Add(filterModel);
             }
 
-            var sortings = overview.SetSortings.ToItems<SortingItem>().Select(it => new SortByViewModel(it.DisplayName!, it.Value!)).ToList();
+            var sortings = _settingsService.GetOverviewSortings().Select(it => new SortByViewModel(it.DisplayName!, it.Value!)).ToList();
 
             var isLoggedIn = _memberInfoService.GetMemberInfo()?.IsLoggedIn is true;
             if (isLoggedIn)

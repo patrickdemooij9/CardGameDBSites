@@ -56,5 +56,19 @@ namespace SkytearHorde.Entities.Generated
 		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
 		[ImplementPropertyType("display")]
 		public virtual global::Umbraco.Cms.Core.Models.Blocks.BlockListModel Display => this.Value<global::Umbraco.Cms.Core.Models.Blocks.BlockListModel>(_publishedValueFallback, "display");
+		///<summary>
+		/// Overview Filters
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "17.7.1+4b0184a")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("overviewFilters")]
+		public virtual global::Umbraco.Cms.Core.Models.Blocks.BlockListModel OverviewFilters => this.Value<global::Umbraco.Cms.Core.Models.Blocks.BlockListModel>(_publishedValueFallback, "overviewFilters");
+		///<summary>
+		/// Overview Sortings
+		///</summary>
+		[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Umbraco.ModelsBuilder.Embedded", "17.7.1+4b0184a")]
+		[global::System.Diagnostics.CodeAnalysis.MaybeNull]
+		[ImplementPropertyType("overviewSortings")]
+		public virtual global::Umbraco.Cms.Core.Models.Blocks.BlockListModel OverviewSortings => this.Value<global::Umbraco.Cms.Core.Models.Blocks.BlockListModel>(_publishedValueFallback, "overviewSortings");
 	}
 }

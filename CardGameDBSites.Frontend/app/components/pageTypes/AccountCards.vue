@@ -2,20 +2,18 @@
 import { CardSearchCollectionMode } from "~/api/default";
 import type { AccountCardsContentModel } from "~/api/umbraco";
 import CardOverview from "~/components/overviews/CardOverview.vue";
-import type { OverviewFilterModel } from "~/components/overviews/OverviewFilterModel";
-import { ToOverviewModel } from "~/helpers/OverviewHelper";
 import { useAccountStore } from "~/stores/AccountStore";
 
-const props = defineProps<{
+defineProps<{
     content: AccountCardsContentModel
 }>();
 
 const accountStore = useAccountStore();
 const isLoading = ref(true);
 const isLoggedIn = ref(false);
-const filters = useCollectionFilter(
-  ToOverviewModel(props.content.properties?.filters?.items ?? []),
-);
+const overviewSettings = await useOverviewSettings();
+const filters = useCollectionFilter(overviewSettings.filters);
+const sortings = overviewSettings.sortings;
 
 onMounted(async () => {
   isLoggedIn.value = await accountStore.checkLogin();
@@ -39,6 +37,7 @@ onMounted(async () => {
   <CardOverview
     v-else-if="isLoggedIn"
     :filters="filters"
+    :sortings="sortings"
     :collection-mode="CardSearchCollectionMode.IN_COLLECTION"
   />
 

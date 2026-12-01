@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import type { SiteSettingsApiModel, SetOverviewSettingsApiModel, DeckTypeSettingsApiModel } from '~/api/default'
+import type { SiteSettingsApiModel, OverviewSettingsApiModel, DeckTypeSettingsApiModel } from '~/api/default'
 
 const SITE_TTL_MS = 10 * 60 * 1000 // 10 minutes
 
@@ -11,7 +11,7 @@ interface CachedItem<T> {
 export const useSiteStore = defineStore('site', {
   state: () => ({
     siteSettings: null as CachedItem<SiteSettingsApiModel> | null,
-    setOverviewSettings: null as CachedItem<SetOverviewSettingsApiModel> | null,
+    overviewSettings: null as CachedItem<OverviewSettingsApiModel> | null,
     deckTypeSettings: {} as Record<number, CachedItem<DeckTypeSettingsApiModel>>,
   }),
 
@@ -26,8 +26,8 @@ export const useSiteStore = defineStore('site', {
     setSiteSettings(data: SiteSettingsApiModel) {
       this.siteSettings = { data, fetchedAt: Date.now() }
     },
-    setSetOverviewSettings(data: SetOverviewSettingsApiModel) {
-      this.setOverviewSettings = { data, fetchedAt: Date.now() }
+    setOverviewSettings(data: OverviewSettingsApiModel) {
+      this.overviewSettings = { data, fetchedAt: Date.now() }
     },
     setDeckTypeSettings(typeId: number, data: DeckTypeSettingsApiModel) {
       this.deckTypeSettings[typeId] = { data, fetchedAt: Date.now() }

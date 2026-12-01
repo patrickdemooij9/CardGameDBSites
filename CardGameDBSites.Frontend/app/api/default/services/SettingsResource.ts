@@ -4,7 +4,7 @@
 /* eslint-disable */
 import type { DeckBuilderApiModel } from '../models/DeckBuilderApiModel';
 import type { DeckTypeSettingsApiModel } from '../models/DeckTypeSettingsApiModel';
-import type { SetOverviewSettingsApiModel } from '../models/SetOverviewSettingsApiModel';
+import type { OverviewSettingsApiModel } from '../models/OverviewSettingsApiModel';
 import type { SiteSettingsApiModel } from '../models/SiteSettingsApiModel';
 import type { SquadSettingsOptionApiModel } from '../models/SquadSettingsOptionApiModel';
 import type { CancelablePromise } from '../core/CancelablePromise';
@@ -46,13 +46,13 @@ export class SettingsResource {
         });
     }
     /**
-     * @returns SetOverviewSettingsApiModel OK
+     * @returns OverviewSettingsApiModel OK
      * @throws ApiError
      */
-    public static getApiSettingsSetOverview(): CancelablePromise<SetOverviewSettingsApiModel> {
+    public static getApiSettingsOverview(): CancelablePromise<OverviewSettingsApiModel> {
         return __request(OpenAPI, {
             method: 'GET',
-            url: '/api/settings/setOverview',
+            url: '/api/settings/overview',
         });
     }
     /**

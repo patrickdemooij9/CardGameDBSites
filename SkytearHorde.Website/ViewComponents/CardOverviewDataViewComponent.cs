@@ -49,11 +49,7 @@ namespace SkytearHorde.ViewComponents
             var sorting = new List<CardSorting>();
             if (!string.IsNullOrWhiteSpace(model.SortBy))
             {
-                var selectedSorting = cardOverview.Sortings.ToItems<SortingItem>().FirstOrDefault(it => it.Value == model.SortBy);
-                if (selectedSorting != null)
-                {
-                    sorting.Add(new CardSorting(selectedSorting.ExamineField!) { IsDescending = selectedSorting.Descending });
-                }
+                sorting.AddRange(_settingsService.GetOverviewSorting(model.SortBy));
             }
             else
             {

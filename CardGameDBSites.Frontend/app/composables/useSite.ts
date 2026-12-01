@@ -1,6 +1,6 @@
 import type NavigationModel from "~/components/navigation/NavigationModel";
 import {
-  type SetOverviewSettingsApiModel,
+  type OverviewSettingsApiModel,
   type DeckBuilderApiModel,
   type DeckBuilderDeckCardGroupApiModel,
   type DeckBuilderGroupApiModel,
@@ -87,16 +87,14 @@ export function useSite() {
     return data;
   };
 
-  const getSetOverviewSettings = async () => {
-    if (!store.isExpired(store.setOverviewSettings)) {
-      return store.setOverviewSettings!.data;
+  const getOverviewSettings = async () => {
+    if (!store.isExpired(store.overviewSettings)) {
+      return store.overviewSettings!.data;
     }
 
-    const data = await $api<SetOverviewSettingsApiModel>(
-      "/api/settings/setOverview",
-    );
+    const data = await $api<OverviewSettingsApiModel>("/api/settings/overview");
     if (data) {
-      store.setSetOverviewSettings(data);
+      store.setOverviewSettings(data);
     }
     return data;
   };
@@ -278,7 +276,7 @@ export function useSite() {
     getNavigation,
     getNavigationUrl,
     getDeckTypeSettings,
-    getSetOverviewSettings,
+    getOverviewSettings,
     getDeckBuilderSettings,
     convertDeckBuilderModel,
     getSquadSettingsOptions,

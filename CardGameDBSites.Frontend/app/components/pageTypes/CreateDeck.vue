@@ -3,10 +3,9 @@ import type { CreateSquadContentModel, SquadSettingsContentModel } from '~/api/u
 import type { SquadSettingsOptionApiModel } from '~/api/default';
 import DeckBuilder from '../decks/deckBuilder/DeckBuilder.vue';
 import DeckTypeSelector from '../decks/DeckTypeSelector.vue';
-import { ToOverviewModel } from '~/helpers/OverviewHelper';
 import DeckService from '~/services/DeckService';
 
-const props = defineProps<{
+defineProps<{
   content: CreateSquadContentModel;
 }>();
 
@@ -15,7 +14,7 @@ const route = useRoute();
 // Set on <body> via useHead so it's in the SSR output; the layout renders before this page's setup runs.
 useHead({ bodyAttrs: { class: "hide-footer" } });
 
-const filters = ToOverviewModel(props.content.properties?.filters?.items ?? []);
+const { filters } = await useOverviewSettings();
 
 // Determine if we are editing an existing deck
 const idQuery = route.query["id"];

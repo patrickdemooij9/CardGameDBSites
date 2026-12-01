@@ -80,7 +80,14 @@ function selectSlot(
 
 async function submitForm(publish: boolean) {
   isSubmitting.value = true;
-  const result = await new DeckService().post(deck.value, publish);
+  let result: number;
+  try {
+    result = await new DeckService().post(deck.value, publish);
+  } catch {
+    isSubmitting.value = false;
+    appToast.error(`Could not ${publish ? "publish" : "save"} this deck. Please try again.`);
+    return;
+  }
   router.push(getDeckDetailUrl(deckTypeSettings.value?.overviewUrl, result));
 }
 

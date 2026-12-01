@@ -218,7 +218,7 @@ namespace SkytearHorde.ViewComponents
                 viewModel.Details.AddRange(cardSettings.Display.ToItems<IPublishedElement>().OfType<CardDetailAbilityDisplay>());
             }
 
-            foreach (var filter in currentPage.Filters.ToItems<OverviewFilter>())
+            foreach (var filter in _settingsService.GetOverviewFilters())
             {
                 var abilityName = filter.GetFilterAlias();
 

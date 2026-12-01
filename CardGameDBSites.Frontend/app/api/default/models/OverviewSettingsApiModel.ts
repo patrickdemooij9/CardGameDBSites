@@ -4,7 +4,7 @@
 /* eslint-disable */
 import type { OverviewFilterApiModel } from './OverviewFilterApiModel';
 import type { OverviewSortOptionApiModel } from './OverviewSortOptionApiModel';
-export type SetOverviewSettingsApiModel = {
+export type OverviewSettingsApiModel = {
     filters: Array<OverviewFilterApiModel>;
     sortOptions: Array<OverviewSortOptionApiModel>;
 };

@@ -6,6 +6,7 @@ namespace SkytearHorde.Business.Extensions
     {
         public static string GetFilterAlias(this OverviewFilter filter)
         {
+            if (filter.IsKeywordFilter) return "keywords";
             if (filter.IsExpansionFilter) return "Set Name";
             if (!string.IsNullOrWhiteSpace(filter.ExamineField)) return filter.ExamineField;
             return filter.Ability!.Name;

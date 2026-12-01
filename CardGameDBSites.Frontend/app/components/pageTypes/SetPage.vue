@@ -6,10 +6,8 @@ import type {
 } from "~/api/default";
 import SetService from "~/services/SetService";
 import CardOverview from "../overviews/CardOverview.vue";
-import type { OverviewFilterModel } from "../overviews/OverviewFilterModel";
 import { useSite } from "~/composables/useSite";
-import { GetFilterType } from "~/helpers/OverviewHelper";
-import { ToRangeFilterClauses } from "~/helpers/RangeFilterHelper";
+import { EXPANSION_FILTER_ALIAS } from "~/helpers/OverviewHelper";
 import SetPriceHistoryChart from "../cards/SetPriceHistoryChart.vue";
 import FaqSection from "~/components/shared/FaqSection.vue";
 import { buildFaqSchema } from "~/components/shared/faq";
@@ -41,35 +39,11 @@ const currentPrice =
 const cardAmount = set.cardCount;
 const releaseDate = FormatReleaseDate(set);
 
-const settings = await useSite().getSetOverviewSettings();
+const overviewSettings = await useOverviewSettings();
 const filters = useCollectionFilter(
-  settings.filters?.map<OverviewFilterModel>((filter) => {
-    return {
-      Alias: filter.alias,
-      DisplayName: filter.displayName,
-      Type: GetFilterType(filter.isInline, filter.isRange),
-      AutoFillValues: (filter.autoFillValues || filter.isRange) ?? false,
-      ToFiltersHandler: filter.isRange
-        ? (values) => ToRangeFilterClauses(filter.alias, values)
-        : undefined,
-      Items:
-        filter.options?.map((item) => {
-          return {
-            DisplayName: item.displayName,
-            Value: item.value,
-            IconUrl: item.iconUrl ?? "",
-          };
-        }) ?? [],
-    };
-  }) ?? [],
+  overviewSettings.filters.filter((filter) => filter.Alias !== EXPANSION_FILTER_ALIAS),
 );
-const sortings =
-  settings.sortOptions?.map((sort) => {
-    return {
-      Name: sort.name,
-      Value: sort.value,
-    };
-  }) ?? [];
+const sortings = overviewSettings.sortings;
 const baseVariantTypeIds =
   (set.mainVariants?.length ?? 0) > 0 ? set.mainVariants! : undefined;
 

@@ -2,14 +2,11 @@
 import type {
   CardAttributeContentModel,
   CardOverviewContentModel,
-  SortingItemElementModel,
 } from "~/api/umbraco";
 import CardOverview, { type CardOverviewTableColumn } from "../overviews/CardOverview.vue";
-import type { OverviewSortModel } from "../overviews/OverviewSortModel";
 import type { OverviewUrlOptions } from "~/composables/useOverviewState";
 import type { CardFilterPageContentModel } from "~/models/CardFilterPageContentModel";
 import { NormalizePath, ToGeneratedLandingContent } from "~/composables/useCardFilterLandings";
-import { ToOverviewModel } from "~/helpers/OverviewHelper";
 
 const PASSTHROUGH_PARAMS = ["search", "page", "sortBy", "view"];
 
@@ -55,18 +52,9 @@ const urlOptions: OverviewUrlOptions = {
 
 const browseCollections = computed(() => collections.value.filter((it) => it.landings.length > 0));
 
-const filters = useCollectionFilter(
-  ToOverviewModel(props.content.properties?.filters?.items ?? []),
-);
-
-const sortings =
-  props.content.properties?.sortings?.items?.map<OverviewSortModel>((item) => {
-    const castedItem = (item.content as SortingItemElementModel).properties;
-    return {
-      Name: castedItem?.displayName ?? "",
-      Value: castedItem?.value ?? "",
-    };
-  }) ?? [];
+const overviewSettings = await useOverviewSettings();
+const filters = useCollectionFilter(overviewSettings.filters);
+const sortings = overviewSettings.sortings;
 
 const tableColumns: CardOverviewTableColumn[] =
   props.content.properties?.attributesToShow

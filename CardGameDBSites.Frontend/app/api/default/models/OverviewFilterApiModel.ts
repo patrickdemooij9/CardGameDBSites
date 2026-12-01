@@ -8,6 +8,7 @@ export type OverviewFilterApiModel = {
     displayName: string;
     isInline: boolean;
     isRange: boolean;
+    isKeywordFilter: boolean;
     options: Array<OverviewFilterOptionApiModel>;
     autoFillValues: boolean;
 };

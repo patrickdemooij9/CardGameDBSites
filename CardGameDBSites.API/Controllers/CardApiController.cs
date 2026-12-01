@@ -28,7 +28,6 @@ namespace CardGameDBSites.API.Controllers
         private readonly CollectionService _collectionService;
         private readonly CardPriceService _cardPriceService;
         private readonly SettingsService _settingsService;
-        private readonly ISiteService _siteService;
         private readonly IUmbracoContextFactory _umbracoContextFactory;
         private readonly IMemberManager _memberManager;
         private readonly CardPageService _cardPageService;
@@ -41,7 +40,6 @@ namespace CardGameDBSites.API.Controllers
             CollectionService collectionService,
             CardPriceService cardPriceService,
             SettingsService settingsService,
-            ISiteService siteService,
             IUmbracoContextFactory umbracoContextFactory,
             IMemberManager memberManager,
             CardPageService cardPageService,
@@ -54,7 +52,6 @@ namespace CardGameDBSites.API.Controllers
             _collectionService = collectionService;
             _cardPriceService = cardPriceService;
             _settingsService = settingsService;
-            _siteService = siteService;
             _umbracoContextFactory = umbracoContextFactory;
             _memberManager = memberManager;
             _cardPageService = cardPageService;
@@ -132,12 +129,7 @@ namespace CardGameDBSites.API.Controllers
             var sorting = new List<CardSorting>();
             if (!string.IsNullOrWhiteSpace(model.SortBy))
             {
-                var cardOverview = _siteService.GetCardOverview();
-                var selectedSorting = cardOverview.Sortings.ToItems<SkytearHorde.Entities.Generated.SortingItem>().FirstOrDefault(it => it.Value == model.SortBy);
-                if (selectedSorting != null && !string.IsNullOrWhiteSpace(selectedSorting.ExamineField))
-                {
-                    sorting.Add(new CardSorting(selectedSorting.ExamineField) { IsDescending = selectedSorting.Descending });
-                }
+                sorting.AddRange(_settingsService.GetOverviewSorting(model.SortBy));
                 if (model.SortBy == "collection")
                 {
                     sorting.Add(new CardSorting("collection"));

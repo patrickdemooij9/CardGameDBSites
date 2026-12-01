@@ -130,7 +130,7 @@ export type { RedirectToUmbracoUrlResultModel } from './models/RedirectToUmbraco
 export type { RegisterPostModel } from './models/RegisterPostModel';
 export type { RequirementApiModel } from './models/RequirementApiModel';
 export { RestrictionType } from './models/RestrictionType';
-export type { SetOverviewSettingsApiModel } from './models/SetOverviewSettingsApiModel';
+export type { OverviewSettingsApiModel } from './models/OverviewSettingsApiModel';
 export type { SetPriceHistoryItemApiModel } from './models/SetPriceHistoryItemApiModel';
 export type { SetProgressApiModel } from './models/SetProgressApiModel';
 export type { SetTcgPlayerIdRequest } from './models/SetTcgPlayerIdRequest';

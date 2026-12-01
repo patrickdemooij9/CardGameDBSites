@@ -191,21 +191,20 @@ namespace CardGameDBSites.API.Controllers
             });
         }
 
-        [HttpGet("setOverview")]
-        [ProducesResponseType(typeof(SetOverviewSettingsApiModel), 200)]
-        public IActionResult GetSetOverviewSettings()
+        [HttpGet("overview")]
+        [HttpGet("setOverview")] // Remove once the frontend calling the old route is no longer deployed.
+        [ProducesResponseType(typeof(OverviewSettingsApiModel), 200)]
+        public IActionResult GetOverviewSettings()
         {
-            var setOverview = _settingsService.GetSetOverview();
-            if (setOverview is null) return NotFound();
-
-            return Ok(new SetOverviewSettingsApiModel
+            return Ok(new OverviewSettingsApiModel
             {
-                Filters = [.. setOverview.SetFilters.ToItems<OverviewFilter>().Select(it => new OverviewFilterApiModel
+                Filters = [.. _settingsService.GetOverviewFilters().Select(it => new OverviewFilterApiModel
                 {
                     Alias = it.GetFilterAlias(),
                     DisplayName = it.DisplayName,
                     IsInline = it.IsInline,
                     IsRange = it.IsRange,
+                    IsKeywordFilter = it.IsKeywordFilter,
                     AutoFillValues = it.AutoFillValues,
                     Options = it.Items.ToItems<OverviewFilterItem>().Select(c => new OverviewFilterOptionApiModel
                     {
@@ -214,7 +213,7 @@ namespace CardGameDBSites.API.Controllers
                         IconUrl = c.Icon?.Url(mode: UrlMode.Absolute)
                     }).ToArray()
                 })],
-                SortOptions = [.. setOverview.SetSortings.ToItems<SortingItem>().Select(it => new OverviewSortOptionApiModel
+                SortOptions = [.. _settingsService.GetOverviewSortings().Select(it => new OverviewSortOptionApiModel
                 {
                     Name = it.DisplayName!,
                     Value = it.Value!

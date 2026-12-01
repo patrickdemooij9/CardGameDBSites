@@ -1,4 +1,5 @@
 ﻿using SkytearHorde.Business.Extensions;
+using SkytearHorde.Business.Services.Search;
 using SkytearHorde.Business.Services.Site;
 using SkytearHorde.Entities.Generated;
 using SkytearHorde.Entities.Models.Business;
@@ -118,12 +119,6 @@ namespace SkytearHorde.Business.Services
             return _siteService.GetRoot().FirstChild<Settings>().FirstChild<DeckSettings>();
         }
 
-        public SetOverview? GetSetOverview()
-        {
-            using var ctx = _umbracoContextFactory.EnsureUmbracoContext();
-            return _siteService.GetRoot().FirstChild<SetOverview>();
-        }
-
         public DeckTypeModel[] GetTypes()
         {
             using var ctx = _umbracoContextFactory.EnsureUmbracoContext();
@@ -162,6 +157,24 @@ namespace SkytearHorde.Business.Services
         {
             using var ctx = _umbracoContextFactory.EnsureUmbracoContext();
             return _siteService.GetRoot().FirstChild<Settings>().FirstChild<CardSettings>();
+        }
+
+        public OverviewFilter[] GetOverviewFilters()
+        {
+            using var ctx = _umbracoContextFactory.EnsureUmbracoContext();
+            return [.. GetCardSettings().OverviewFilters.ToItems<OverviewFilter>()];
+        }
+
+        public SortingItem[] GetOverviewSortings()
+        {
+            using var ctx = _umbracoContextFactory.EnsureUmbracoContext();
+            return [.. GetCardSettings().OverviewSortings.ToItems<SortingItem>()];
+        }
+
+        public CardSorting[] GetOverviewSorting(string sortBy)
+        {
+            var sorting = GetOverviewSortings().FirstOrDefault(it => it.Value == sortBy);
+            return sorting is null ? [] : [.. sorting.ToCardSortings()];
         }
 
         public DiscordSettingsConfig? GetDiscordSettings()

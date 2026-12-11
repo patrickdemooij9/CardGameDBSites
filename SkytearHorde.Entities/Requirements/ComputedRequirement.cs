@@ -18,25 +18,21 @@ namespace SkytearHorde.Entities.Requirements
 
         public bool IsValid(Card[] cards)
         {
-            var matchingFirstAbility = cards.Where(it => _config.FirstAbilityRequirement.IsValid([it])).ToArray();
-            var matchingSecondAbility = cards.Where(it => _config.SecondAbilityRequirement.IsValid([it])).ToArray();
+            var matchingFirstAbility = cards.Where(it => _config.FirstAbilityRequirement?.IsValid([it]) ?? true).ToArray();
+            var matchingSecondAbility = cards.Where(it => _config.SecondAbilityRequirement?.IsValid([it]) ?? true).ToArray();
 
-            var firstAbilityComputed = matchingFirstAbility.Select(it =>
-            {
-                var value = it.GetMultipleCardAttributeValue(_config.FirstAbilityValue);
-                if (value is null || !int.TryParse(value[0], out var parsedValue)) return 0;
-                return parsedValue;
-            });
-            var secondAbilityComputed = matchingFirstAbility.Select(it =>
-            {
-                var value = it.GetMultipleCardAttributeValue(_config.SecondAbilityValue);
-                if (value is null || !int.TryParse(value[0], out var parsedValue)) return 0;
-                return parsedValue;
-            });
+            // Nothing to compare yet while one side is still empty, e.g. a squad without its primary unit.
+            if (matchingFirstAbility.Length == 0 || matchingSecondAbility.Length == 0) return true;
 
-            var firstValue = GetComputedValue(firstAbilityComputed, _config.FirstAbilityType);
-            var secondValue = GetComputedValue(secondAbilityComputed, _config.SecondAbilityType);
+            var firstValue = GetComputedValue(matchingFirstAbility.Select(it => GetNumericValue(it, _config.FirstAbilityValue)), _config.FirstAbilityType);
+            var secondValue = GetComputedValue(matchingSecondAbility.Select(it => GetNumericValue(it, _config.SecondAbilityValue)), _config.SecondAbilityType);
             return CompareValues(firstValue, secondValue, _config.Comparison);
+        }
+
+        private static int GetNumericValue(Card card, string ability)
+        {
+            var value = card.GetMultipleCardAttributeValue(ability)?.FirstOrDefault();
+            return int.TryParse(value, out var parsedValue) ? parsedValue : 0;
         }
 
         private int GetComputedValue(IEnumerable<int> values, ComputedType computedType)

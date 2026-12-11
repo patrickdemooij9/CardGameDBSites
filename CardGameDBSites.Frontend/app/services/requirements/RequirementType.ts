@@ -5,6 +5,8 @@ enum RequirementType {
     Conditional = "Conditional",
     SameValue = "SameValue",
     ChildOf = "ChildOf",
+    UniqueValue = "UniqueValue",
+    Computed = "Computed",
 }
 
 export default RequirementType;

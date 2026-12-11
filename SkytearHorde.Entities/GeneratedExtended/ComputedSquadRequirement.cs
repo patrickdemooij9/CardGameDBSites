@@ -28,16 +28,17 @@ namespace SkytearHorde.Entities.Generated
             var firstRequirement = FirstAbilityRequirement?.Select(it => (it.Content as ISquadRequirementConfig)).FirstOrDefault();
             var secondRequirement = SecondAbility?.Select(it => (it.Content as ISquadRequirementConfig)).FirstOrDefault();
 
-            return new Dictionary<string, object>
+            var config = new Dictionary<string, object>
             {
-                { "firstAbilityRequirement", new CreateSquadRequirement(firstRequirement) },
                 { "firstAbilityCompute", FirstAbilityCompute },
                 { "firstAbilityValue", FirstAbilityValue },
                 { "comparison", Comparison },
-                { "secondAbilityRequirement", new CreateSquadRequirement(secondRequirement) },
                 { "secondAbilityCompute", SecondAbilityCompute },
                 { "secondAbilityValue", SecondAbilityValue },
             };
+            if (firstRequirement != null) config["firstAbilityRequirement"] = new CreateSquadRequirement(firstRequirement);
+            if (secondRequirement != null) config["secondAbilityRequirement"] = new CreateSquadRequirement(secondRequirement);
+            return config;
         }
     }
 }

@@ -1,7 +1,7 @@
 import type { CardDetailApiModel, RequirementApiModel } from "~/api/default";
 import type CreateDeckGroup from "./CreateDeckGroup";
 import type CreateDeckSlot from "./CreateDeckSlot";
-import { IsValid } from "~/services/requirements/RequirementService";
+import { GetInvalidRequirements, IsValid } from "~/services/requirements/RequirementService";
 import CreateDeckValidation from "./CreateDeckValidation";
 import type { CreateDeckValidationItem } from "./CreateDeckValidationItem";
 import type { DeckCard } from "../DeckBuilderModels";
@@ -201,6 +201,14 @@ export class CreateDeckModel {
     var result = new CreateDeckValidation([]);
     this.groups.forEach((group) => {
       result.combine(group.validateGroup());
+    });
+
+    const mainCards = this.groups.flatMap((group) => group.getCards());
+    GetInvalidRequirements(mainCards, this.requirements, false).forEach((requirement) => {
+      result.items.push({
+        errorMessage: requirement.errorMessage ?? "Requirement not met",
+        showMessage: true,
+      });
     });
     return result;
   }

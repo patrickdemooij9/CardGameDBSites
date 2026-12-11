@@ -7,6 +7,8 @@ import type { IRequirement } from "./IRequirement";
 import ConditionalRequirement from "./ConditionalRequirement";
 import SameValueRequirement from "./SameValueRequirement";
 import ChildOfRequirement from "./ChildOfRequirement";
+import UniqueValueRequirement from "./UniqueValueRequirement";
+import ComputedRequirement from "./ComputedRequirement";
 
 let requirementHandlers: IRequirement[] | undefined;
 
@@ -18,6 +20,8 @@ function getRequirementHandlers(): IRequirement[] {
         new ConditionalRequirement(),
         new SameValueRequirement(),
         new ChildOfRequirement(),
+        new UniqueValueRequirement(),
+        new ComputedRequirement(),
     ];
     return requirementHandlers;
 }

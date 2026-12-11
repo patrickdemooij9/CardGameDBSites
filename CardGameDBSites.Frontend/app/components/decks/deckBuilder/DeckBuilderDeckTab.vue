@@ -118,6 +118,10 @@ function toggleSideboard() {
   isSideboardOpen.value = !isSideboardOpen.value;
 }
 
+function getGroupErrors(group: CreateDeckGroup) {
+  return group.validateGroup().items.filter((item) => item.showMessage);
+}
+
 const hasPassiveRequirements = computed(() => {
   return props.deck.groups.some(
     (group) =>
@@ -239,15 +243,14 @@ const hasPassiveRequirements = computed(() => {
               @click-slot="clickSlot"
             />
           </div>
-          <!--<div class="deck-rules">
-            <p v-if="!hasEnoughPoints(squad)" class="invalid">
-              <i class="ph ph-warning"></i>
-              <span
-                >Your squad has {{ Math.abs(pointsLeft(squad)) }} points too
-                many.</span
-              >
-            </p>
-          </div>-->
+          <p
+            v-for="(error, index) in getGroupErrors(group)"
+            :key="index"
+            class="flex items-center gap-1 text-sm text-red-600 dark:text-red-400"
+          >
+            <PhWarning />
+            {{ error.errorMessage }}
+          </p>
         </div>
 
         <!-- Sideboard section -->
@@ -308,15 +311,14 @@ const hasPassiveRequirements = computed(() => {
                 @click-slot="clickSlot"
               />
             </div>
-            <!--<div class="deck-rules">
-            <p v-if="!hasEnoughPoints(squad)" class="invalid">
-              <i class="ph ph-warning"></i>
-              <span
-                >Your squad has {{ Math.abs(pointsLeft(squad)) }} points too
-                many.</span
-              >
+            <p
+              v-for="(error, index) in getGroupErrors(group)"
+              :key="index"
+              class="flex items-center gap-1 text-sm text-red-600 dark:text-red-400"
+            >
+              <PhWarning />
+              {{ error.errorMessage }}
             </p>
-          </div>-->
           </div>
         </div>
 

@@ -4,7 +4,7 @@ import CreateDeckGroup from "~/components/decks/deckBuilder/models/CreateDeckGro
 import CreateDeckSlot from "~/components/decks/deckBuilder/models/CreateDeckSlot";
 import CreateDeckCardGroup from "~/components/decks/deckBuilder/models/CreateDeckCardGroup";
 import { FixedDeckAmountConfig } from "~/components/decks/deckBuilder/models/CreateDeckSlotAmount";
-import type { CardDetailApiModel } from "~/api/default";
+import { RestrictionType, type CardDetailApiModel } from "~/api/default";
 
 function makeCard(
   id: number,
@@ -196,6 +196,36 @@ describe("CreateDeckModel", () => {
       const validation = deck.validate();
       expect(validation.isValid()).toBe(false);
       expect(validation.items.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it("reports deck-level requirements across groups", () => {
+      const deck = new CreateDeckModel();
+      deck.requirements = [{
+        alias: "UniqueValue",
+        restrictionType: RestrictionType.HARD,
+        errorMessage: "Each character can only be used once",
+        config: { ability: "UniqueName" },
+      }];
+      deck.groups.push(makeGroupWithSlot(1, [{ card: makeCard(1, { UniqueName: ["Ahsoka Tano"] }), amount: 1 }]));
+      deck.groups.push(makeGroupWithSlot(2, [{ card: makeCard(2, { UniqueName: ["Ahsoka Tano"] }), amount: 1 }]));
+
+      const validation = deck.validate();
+
+      expect(validation.isValid()).toBe(false);
+      expect(validation.items.map((item) => item.errorMessage)).toContain("Each character can only be used once");
+    });
+
+    it("ignores the sideboard for deck-level requirements", () => {
+      const deck = new CreateDeckModel();
+      deck.requirements = [{
+        alias: "UniqueValue",
+        restrictionType: RestrictionType.HARD,
+        config: { ability: "UniqueName" },
+      }];
+      deck.groups.push(makeGroupWithSlot(1, [{ card: makeCard(1, { UniqueName: ["Ahsoka Tano"] }), amount: 1 }]));
+      attachSideboard(deck, [{ card: makeCard(2, { UniqueName: ["Ahsoka Tano"] }), amount: 1 }]);
+
+      expect(deck.validate().isValid()).toBe(true);
     });
   });
 

@@ -148,46 +148,118 @@ namespace SkytearHorde.Tests.RequirementTests
         }
 
         [Test]
-        public void IsValid_CountEqual_ReturnsTrue()
+        public void IsValid_CountUsesEachSidesOwnCards()
         {
             var cards = new[]
             {
-                CardTestHelper.CreateCard(1, new Dictionary<string, string[]>
-                {
-                    { "Attack", new[] { "1" } }
-                }),
-                CardTestHelper.CreateCard(2, new Dictionary<string, string[]>
-                {
-                    { "Attack", new[] { "2" } }
-                }),
-                CardTestHelper.CreateCard(3, new Dictionary<string, string[]>
-                {
-                    { "Defense", new[] { "1" } }
-                }),
-                CardTestHelper.CreateCard(4, new Dictionary<string, string[]>
-                {
-                    { "Defense", new[] { "2" } }
-                }),
-                CardTestHelper.CreateCard(5, new Dictionary<string, string[]>
-                {
-                    { "Defense", new[] { "3" } }
-                })
+                CreateUnit(1, "Primary", "7"),
+                CreateUnit(2, "Secondary", "4"),
+                CreateUnit(3, "Support", "3")
             };
 
-            var config = CreateConfig(
-                ComputedType.Count, "Attack",
-                ComputedType.Count, "Defense",
-                ComputedComparisonType.Equal);
+            var config = CreateUnitTypeConfig(ComputedType.Count, ComputedType.Count, ComputedComparisonType.LowerThan);
 
-            // Count is based on matchingFirstAbility which selects cards where
-            // FirstAbilityRequirement is valid - but then uses matchingFirstAbility for both counts
-            // The implementation uses matchingFirstAbility for both computed values
-            // So this tests the count behavior
-            var requirement = new ComputedRequirement(config);
-            var result = requirement.IsValid(cards);
+            var result = new ComputedRequirement(config).IsValid(cards);
 
-            // Both count from matchingFirstAbility cards' Attack and Defense values
             Assert.That(result, Is.True);
+        }
+
+        [Test]
+        public void IsValid_SquadWithinPrimaryBudget_ReturnsTrue()
+        {
+            var cards = new[]
+            {
+                CreateUnit(1, "Primary", "7"),
+                CreateUnit(2, "Secondary", "4"),
+                CreateUnit(3, "Support", "3")
+            };
+
+            var config = CreateUnitTypeConfig(ComputedType.Sum, ComputedType.Sum, ComputedComparisonType.HigherThan);
+
+            var result = new ComputedRequirement(config).IsValid(cards);
+
+            Assert.That(result, Is.True);
+        }
+
+        [Test]
+        public void IsValid_SquadOverPrimaryBudget_ReturnsFalse()
+        {
+            var cards = new[]
+            {
+                CreateUnit(1, "Primary", "7"),
+                CreateUnit(2, "Secondary", "5"),
+                CreateUnit(3, "Support", "3")
+            };
+
+            var config = CreateUnitTypeConfig(ComputedType.Sum, ComputedType.Sum, ComputedComparisonType.HigherThan);
+
+            var result = new ComputedRequirement(config).IsValid(cards);
+
+            Assert.That(result, Is.False);
+        }
+
+        [Test]
+        public void IsValid_OneSideHasNoMatchingCards_ReturnsTrue()
+        {
+            var cards = new[]
+            {
+                CreateUnit(2, "Secondary", "5"),
+                CreateUnit(3, "Support", "3")
+            };
+
+            var config = CreateUnitTypeConfig(ComputedType.Sum, ComputedType.Sum, ComputedComparisonType.HigherThan);
+
+            var result = new ComputedRequirement(config).IsValid(cards);
+
+            Assert.That(result, Is.True);
+        }
+
+        [Test]
+        public void IsValid_MissingConditions_MatchAllCards()
+        {
+            var cards = new[]
+            {
+                CardTestHelper.CreateCard(1, new Dictionary<string, string[]> { { "Attack", new[] { "5" } } })
+            };
+
+            var config = new ComputedRequirementConfig
+            {
+                FirstAbilityType = ComputedType.Sum,
+                FirstAbilityValue = "Attack",
+                SecondAbilityType = ComputedType.Count,
+                SecondAbilityValue = "Attack",
+                Comparison = ComputedComparisonType.HigherThan
+            };
+
+            var result = new ComputedRequirement(config).IsValid(cards);
+
+            Assert.That(result, Is.True);
+        }
+
+        private static Card CreateUnit(int id, string unitType, string squadPoints)
+        {
+            return CardTestHelper.CreateCard(id, new Dictionary<string, string[]>
+            {
+                { "Unit Type", new[] { unitType } },
+                { "Squad Points", new[] { squadPoints } }
+            });
+        }
+
+        private static ComputedRequirementConfig CreateUnitTypeConfig(
+            ComputedType firstType,
+            ComputedType secondType,
+            ComputedComparisonType comparison)
+        {
+            return new ComputedRequirementConfig
+            {
+                FirstAbilityRequirement = new EqualValueRequirement("Unit Type", new[] { "Primary" }),
+                FirstAbilityType = firstType,
+                FirstAbilityValue = "Squad Points",
+                SecondAbilityRequirement = new EqualValueRequirement("Unit Type", new[] { "Secondary", "Support" }),
+                SecondAbilityType = secondType,
+                SecondAbilityValue = "Squad Points",
+                Comparison = comparison
+            };
         }
 
         private static ComputedRequirementConfig CreateConfig(

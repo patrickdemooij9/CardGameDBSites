@@ -29,6 +29,7 @@ namespace SkytearHorde.Business.Services
         private readonly IWebHostEnvironment _webHostEnvironment;
         private readonly ILogger<CardImportQueueService> _logger;
 
+        private const string CardTypeAlias = "Card Type";
         private static readonly IPropertyDetector AspectDetector = new ColorAspectDetector();
 
         public CardImportQueueService(
@@ -448,7 +449,7 @@ namespace SkytearHorde.Business.Services
         public Dictionary<string, string> ApplyTemplates(IDictionary<string, string> data, string setShortCode)
         {
             var result = new Dictionary<string, string>(data, StringComparer.Ordinal);
-            if (!TryGetIgnoreCase(result, "Card Type", out var cardType)) return result;
+            if (!TryGetIgnoreCase(result, CardTypeAlias, out var cardType)) return result;
 
             var typeConfig = FindTypeConfig(cardType);
             if (typeConfig is null) return result;
@@ -498,7 +499,10 @@ namespace SkytearHorde.Business.Services
 
         private CardTypeConfig? FindTypeConfig(string cardType)
         {
-            return LoadDefaultGameConfig().Types.FirstOrDefault(t => t.Type.Equals(cardType, StringComparison.OrdinalIgnoreCase));
+            return LoadDefaultGameConfig().Types.FirstOrDefault(t =>
+                t.Type.Equals(cardType, StringComparison.OrdinalIgnoreCase) ||
+                t.Properties.Any(p => p.Alias.Equals(CardTypeAlias, StringComparison.OrdinalIgnoreCase)
+                    && p.Constant?.ToString().Equals(cardType, StringComparison.OrdinalIgnoreCase) == true));
         }
 
         public KeywordDetectionConfig? GetKeywordDetectionConfig() => LoadDefaultGameConfig().KeywordDetection;

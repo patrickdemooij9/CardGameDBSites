@@ -9,15 +9,20 @@ import type { CommentViewModel } from '~/api/default';
 import CommentSection from '../comments/CommentSection.vue';
 import MetaService from '~/services/MetaService';
 import { buildBreadcrumbSchema, buildWebPageSchema, toAbsoluteUrl } from '~/helpers/StructuredDataHelper';
+import { NormalizePath } from '~/composables/useCardFilterLandings';
 
 const props = defineProps<{
   content: CardDetailContentModel;
 }>();
 
 const card = await useCards().loadCardById(props.content.id!);
-const siteSettings = await useSite().getSettings();
 
 const requestUrl = useRequestURL();
+if (card.urlSegment && NormalizePath(decodeURI(requestUrl.pathname)) !== NormalizePath(card.urlSegment)) {
+  await navigateTo(card.urlSegment, { redirectCode: 301, replace: true });
+}
+
+const siteSettings = await useSite().getSettings();
 const pageUrl = `${requestUrl.origin}${requestUrl.pathname}`;
 const cardImageUrl = toAbsoluteUrl(card.imageUrl?.url, requestUrl.origin);
 useJsonLd([

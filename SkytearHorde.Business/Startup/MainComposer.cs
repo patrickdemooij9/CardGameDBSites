@@ -78,6 +78,7 @@ namespace SkytearHorde.Business.Startup
             builder.Services.AddSingleton<CardImportQueueService>();
 
             builder.Services.AddSingleton<DeckRepository>();
+            builder.Services.AddSingleton<DeckVersionRepository>();
             builder.Services.AddSingleton<DeckViewRepository>();
             builder.Services.AddSingleton<DeckListRepository>();
             builder.Services.AddSingleton<DeckFolderRepository>();

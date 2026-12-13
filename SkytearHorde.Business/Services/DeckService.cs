@@ -31,11 +31,12 @@ namespace SkytearHorde.Business.Services
         private readonly DeckLikeRepository _deckLikeRepository;
         private readonly DeckCalculateScoreRepository _deckCalculateScoreRepository;
         private readonly DeckViewRepository _deckViewRepository;
+        private readonly DeckVersionRepository _deckVersionRepository;
         private readonly IProfiler _profiler;
         private readonly IAppPolicyCache _cache;
 
         public DeckService(SettingsService settingsService, CardService cardService, DeckRepository deckRepository,
-            IAbilityFormatter abilityFormatter, ISiteAccessor siteAccessor, DeckLikeRepository deckLikeRepository, DeckCalculateScoreRepository deckCalculateScoreRepository, DeckViewRepository deckViewRepository, AppCaches caches, IProfiler profiler)
+            IAbilityFormatter abilityFormatter, ISiteAccessor siteAccessor, DeckLikeRepository deckLikeRepository, DeckCalculateScoreRepository deckCalculateScoreRepository, DeckViewRepository deckViewRepository, DeckVersionRepository deckVersionRepository, AppCaches caches, IProfiler profiler)
         {
             _settingsService = settingsService;
             _cardService = cardService;
@@ -45,8 +46,14 @@ namespace SkytearHorde.Business.Services
             _deckLikeRepository = deckLikeRepository;
             _deckCalculateScoreRepository = deckCalculateScoreRepository;
             _deckViewRepository = deckViewRepository;
+            _deckVersionRepository = deckVersionRepository;
             _profiler = profiler;
             _cache = caches.RuntimeCache;
+        }
+
+        public DeckHistoryEntry[] GetHistory(int deckId)
+        {
+            return DeckHistoryBuilder.Build(_deckVersionRepository.GetPublishedVersions(deckId));
         }
 
         public int ProcessDeck(CreateSquadPostModel postModel, bool publish, int? userId)

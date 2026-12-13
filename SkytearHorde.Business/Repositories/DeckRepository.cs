@@ -14,6 +14,7 @@ namespace SkytearHorde.Business.Repositories
     public class DeckRepository
     {
         public const string CacheKey = "DeckRepository_";
+        public const int FirstSideboardGroupId = 99;
 
         private readonly IScopeProvider _scopeProvider;
         private readonly Cache.DeckRepositoryCachePolicy _publishedCachePolicy;
@@ -611,8 +612,8 @@ namespace SkytearHorde.Business.Repositories
 
         private Deck ToModel(DeckFetchModel deck, DeckCardDBModel[] cards, DeckCardChildDBModel[] cardChildren)
         {
-            var normalCards = cards.Where(it => it.GroupId < 99).ToArray();
-            var sideboardCards = cards.Where(it => it.GroupId >= 99).ToArray();
+            var normalCards = cards.Where(it => it.GroupId < FirstSideboardGroupId).ToArray();
+            var sideboardCards = cards.Where(it => it.GroupId >= FirstSideboardGroupId).ToArray();
             return new Deck(deck.Id, deck.Name)
             {
                 Description = deck.Description,

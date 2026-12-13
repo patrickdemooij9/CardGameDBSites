@@ -3,6 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { DeckApiModel } from '../models/DeckApiModel';
+import type { DeckHistoryEntryApiModel } from '../models/DeckHistoryEntryApiModel';
 import type { DeckJsonFile } from '../models/DeckJsonFile';
 import type { DeckQueryPostModel } from '../models/DeckQueryPostModel';
 import type { PagedResultDeckApiModel } from '../models/PagedResultDeckApiModel';
@@ -56,6 +57,23 @@ export class DecksResource {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/decks/getAsJsonModel',
+            query: {
+                'id': id,
+            },
+        });
+    }
+    /**
+     * @returns DeckHistoryEntryApiModel OK
+     * @throws ApiError
+     */
+    public static getApiDecksHistory({
+        id,
+    }: {
+        id?: number,
+    }): CancelablePromise<Array<DeckHistoryEntryApiModel>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/decks/history',
             query: {
                 'id': id,
             },

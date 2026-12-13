@@ -81,6 +81,18 @@ namespace CardGameDBSites.API.Controllers
             return Ok(new DeckApiModel(deck, priceModel));
         }
 
+        [HttpGet("history")]
+        [ProducesResponseType(typeof(DeckHistoryEntryApiModel[]), 200)]
+        public IActionResult History(int id)
+        {
+            if (_deckService.Get(id, DeckStatus.Published) is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(_deckService.GetHistory(id).Select(it => new DeckHistoryEntryApiModel(it)).ToArray());
+        }
+
         [HttpPost("query")]
         [ProducesResponseType(typeof(PagedResult<DeckApiModel>), 200)]
         public async Task<IActionResult> Query(DeckQueryPostModel query)

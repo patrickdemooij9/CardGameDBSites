@@ -32,6 +32,45 @@ namespace SkytearHorde.Business.Repositories
                 .Where<DeckVersionDBModel>(it => it.DeckId == deckId && it.Published == isPublished && it.IsCurrent));
         }*/
 
+        public DeckHistoryVersion[] GetPublishedVersions(int deckId)
+        {
+            using var scope = _scopeProvider.CreateScope();
+
+            var versions = scope.Database.Fetch<DeckVersionDBModel>(scope.SqlContext.Sql()
+                .SelectAll()
+                .From<DeckVersionDBModel>()
+                .Where<DeckVersionDBModel>(it => it.DeckId == deckId && it.Published)
+                .OrderBy<DeckVersionDBModel>(it => it.CreatedDate, it => it.Id));
+            if (versions.Count == 0) return [];
+
+            var versionIds = versions.Select(it => it.Id).ToArray();
+            var cards = scope.Database.Fetch<DeckCardDBModel>(scope.SqlContext.Sql()
+                .SelectAll()
+                .From<DeckCardDBModel>()
+                .WhereIn<DeckCardDBModel>(it => it.VersionId, versionIds));
+            var children = scope.Database.Fetch<DeckCardChildDBModel>(scope.SqlContext.Sql()
+                .SelectAll()
+                .From<DeckCardChildDBModel>()
+                .WhereIn<DeckCardChildDBModel>(it => it.VersionId, versionIds));
+
+            var sideboardParentIds = cards
+                .Where(it => it.GroupId >= DeckRepository.FirstSideboardGroupId)
+                .Select(it => it.Id)
+                .ToHashSet();
+            var cardsByVersion = cards
+                .Select(it => (it.VersionId, Card: new DeckHistoryCard(it.CardId, it.Amount, it.GroupId >= DeckRepository.FirstSideboardGroupId)))
+                .Concat(children.Select(it => (it.VersionId, Card: new DeckHistoryCard(it.CardId, it.Amount, sideboardParentIds.Contains(it.ParentId)))))
+                .ToLookup(it => it.VersionId, it => it.Card);
+
+            return [.. versions.Select(it => new DeckHistoryVersion
+            {
+                Name = it.Name,
+                Description = it.Description,
+                CreatedDate = it.CreatedDate,
+                Cards = [.. cardsByVersion[it.Id]]
+            })];
+        }
+
         private DeckVersion Map(DeckVersionDBModel dbModel)
         {
             return new DeckVersion

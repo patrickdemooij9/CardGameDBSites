@@ -1,11 +1,12 @@
 import {
   type CreateSquadPostModel,
   type DeckApiModel,
+  type DeckHistoryEntryApiModel,
   type DeckQueryPostModel,
   type PagedResultDeckApiModel,
 } from "~/api/default";
 import type { CreateDeckModel } from "~/components/decks/deckBuilder/models/CreateDeckModel";
-import { DoOptionalServerFetch, DoServerFetch } from "~/helpers/RequestsHelper";
+import { DoFetch, DoOptionalServerFetch, DoServerFetch } from "~/helpers/RequestsHelper";
 
 export default class DeckService {
   async get(id: number) {
@@ -18,6 +19,12 @@ export default class DeckService {
       },
     );
     return result!;
+  }
+
+  async getHistory(id: number) {
+    return await DoFetch<DeckHistoryEntryApiModel[]>("/api/decks/history", {
+      query: { id },
+    }).catch(() => []);
   }
 
   async query(model: DeckQueryPostModel) {

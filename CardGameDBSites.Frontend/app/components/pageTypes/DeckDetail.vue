@@ -8,8 +8,11 @@ import type {
   CommentViewModel,
   DeckCardApiModel,
   DeckCardGroupApiModel,
+  DeckHistoryEntryApiModel,
   SetViewModel,
 } from "~/api/default";
+import DeckHistory from "../decks/DeckHistory.vue";
+import { formatDay } from "~/components/meta/format";
 import { GetValidCards } from "~/services/requirements/RequirementService";
 import DeckAction from "../decks/DeckAction.vue";
 import CmsImage from "~/components/shared/CmsImage.vue";
@@ -20,7 +23,7 @@ import { useSite } from "~/composables/useSite";
 import { useAppToast } from "~/composables/useAppToast";
 import { GetCardValue } from "~/helpers/CardHelper";
 import CommentSection from "../comments/CommentSection.vue";
-import { PhDotsThree } from "@phosphor-icons/vue";
+import { PhClockCounterClockwise, PhDotsThree } from "@phosphor-icons/vue";
 import DeckDetailCardModal from "../decks/DeckDetailCardModal.vue";
 import DeckCardGroup from "../decks/DeckCardGroup.vue";
 import NotLegalIcon from "../decks/NotLegalIcon.vue";
@@ -177,6 +180,14 @@ const deckDisplayMode = ref(deckSettings.allowedDisplays?.[0] ?? 'text');
 const isCreatingPreset = ref(false);
 const showActionsDropdown = ref(false);
 const selectedCardIndex = ref<number | undefined>(undefined);
+const activeTab = ref<"decklist" | "history">("decklist");
+const history = ref<DeckHistoryEntryApiModel[]>([]);
+const decklistSection = ref<HTMLElement>();
+
+function showHistory() {
+  activeTab.value = "history";
+  decklistSection.value?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 const isAdmin = computed(() => accountService.member?.isAdmin === true);
 const isOwner = computed(() => {
   const member = accountService.member;
@@ -239,6 +250,7 @@ onMounted(async () => {
   }
 
   new DeckService().viewDeck(deckId);
+  new DeckService().getHistory(deckId).then((entries) => (history.value = entries));
 
   document.addEventListener("click", handleOutsideClick);
 });
@@ -392,6 +404,15 @@ console.timeEnd("page-render");
             <div id="deck-like-@deck.Id">
               <DeckLike :deck="deck"></DeckLike>
             </div>
+            <button
+              v-if="history.length > 1"
+              class="flex items-center gap-1.5 border rounded py-1 px-2 text-ink-muted hover:bg-canvas"
+              @click="showHistory"
+            >
+              <PhClockCounterClockwise :size="16" />
+              Updated {{ formatDay(history[0]!.createdDate) }} · version
+              {{ history[0]!.versionNumber }}
+            </button>
           </div>
         </div>
 
@@ -478,13 +499,40 @@ console.timeEnd("page-render");
       </div>
 
       <div class="flex flex-col md:flex-row gap-8 mt-8">
-        <div class="md:w-2/3 shrink-0">
+        <div ref="decklistSection" class="md:w-2/3 shrink-0 scroll-mt-4">
           <div
             v-if="showDecklistSection"
             class="flex flex-col md:flex-row align-center justify-between gap-4"
           >
-            <h2 class="text-lg">Decklist</h2>
-            <div class="flex gap-4 flex-col md:flex-row md:items-center">
+            <div v-if="history.length > 0" role="tablist" class="flex gap-6">
+              <button
+                v-for="tab in [
+                  { id: 'decklist', label: 'Decklist' },
+                  { id: 'history', label: 'History' },
+                ] as const"
+                :key="tab.id"
+                role="tab"
+                :aria-selected="activeTab === tab.id"
+                class="flex items-center gap-2 text-lg"
+                :class="activeTab === tab.id ? 'font-semibold' : 'text-ink-muted hover:text-ink'"
+                @click="activeTab = tab.id"
+              >
+                <span
+                  class="decoration-2 underline-offset-[10px]"
+                  :class="{ underline: activeTab === tab.id }"
+                >
+                  {{ tab.label }}
+                </span>
+                <span
+                  v-if="tab.id === 'history'"
+                  class="rounded-full bg-canvas px-2 text-xs font-semibold text-ink"
+                >
+                  {{ history.length }}
+                </span>
+              </button>
+            </div>
+            <h2 v-else class="text-lg">Decklist</h2>
+            <div v-if="activeTab === 'decklist'" class="flex gap-4 flex-col md:flex-row md:items-center">
               <div class="flex gap-2 items-center" v-if="(deckSettings.allowedDisplays ?? []).length > 1">
                 <label for="deck-display-mode">Display</label>
                 <select
@@ -506,7 +554,8 @@ console.timeEnd("page-render");
             </div>
           </div>
           <hr class="my-2" />
-          <div class="flex md:flex-row flex-col gap-4 text-xs">
+          <DeckHistory v-if="activeTab === 'history'" :entries="history" />
+          <div v-else class="flex md:flex-row flex-col gap-4 text-xs">
             <DeckAction
               v-for="action in deckSettings?.actions"
               :deck="deck"
@@ -521,7 +570,7 @@ console.timeEnd("page-render");
               "
             ></DeckAction>
           </div>
-          <template v-if="showDecklistSection">
+          <template v-if="showDecklistSection && activeTab === 'decklist'">
             <template
               v-for="group in deckSettings?.groupings"
               :key="group.header"

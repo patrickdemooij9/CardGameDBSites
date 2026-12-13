@@ -12,6 +12,7 @@ using SkytearHorde.Entities.Models.PostModels;
 using SkytearHorde.Entities.Models.ViewModels;
 using SkytearHorde.Entities.Requirements;
 using System.Diagnostics;
+using System.Diagnostics.Metrics;
 using System.Security.Policy;
 using Umbraco.Cms.Core.Cache;
 using Umbraco.Cms.Core.Logging;
@@ -35,8 +36,13 @@ namespace SkytearHorde.Business.Services
         private readonly IProfiler _profiler;
         private readonly IAppPolicyCache _cache;
 
+        private readonly Counter<int> _decksCreated;
+        private readonly Counter<int> _decksUpdated;
+
         public DeckService(SettingsService settingsService, CardService cardService, DeckRepository deckRepository,
-            IAbilityFormatter abilityFormatter, ISiteAccessor siteAccessor, DeckLikeRepository deckLikeRepository, DeckCalculateScoreRepository deckCalculateScoreRepository, DeckViewRepository deckViewRepository, DeckVersionRepository deckVersionRepository, AppCaches caches, IProfiler profiler)
+            IAbilityFormatter abilityFormatter, ISiteAccessor siteAccessor, DeckLikeRepository deckLikeRepository,
+             DeckCalculateScoreRepository deckCalculateScoreRepository, DeckViewRepository deckViewRepository, 
+             DeckVersionRepository deckVersionRepository, AppCaches caches, IProfiler profiler, IMeterFactory meterFactory)
         {
             _settingsService = settingsService;
             _cardService = cardService;
@@ -49,6 +55,10 @@ namespace SkytearHorde.Business.Services
             _deckVersionRepository = deckVersionRepository;
             _profiler = profiler;
             _cache = caches.RuntimeCache;
+
+            var meter = meterFactory.Create("CardGameDBSites.Decks");
+            _decksCreated = meter.CreateCounter<int>("CardGameDBSites.decks.created");
+            _decksUpdated = meter.CreateCounter<int>("CardGameDBSites.decks.updated");
         }
 
         public DeckHistoryEntry[] GetHistory(int deckId)
@@ -168,6 +178,8 @@ namespace SkytearHorde.Business.Services
             {
                 deck.Score = deckCalculator.CalculateDeckScore(deck, Array.Empty<int>());
                 deckId = _deckRepository.Create(deck);
+
+                _decksCreated.Add(1, new KeyValuePair<string, object?>("siteId", deck.SiteId));
             }
             else
             {
@@ -175,6 +187,8 @@ namespace SkytearHorde.Business.Services
 
                 _deckRepository.Update(deck);
                 deckId = deck.Id;
+
+                _decksUpdated.Add(1, new KeyValuePair<string, object?>("siteId", deck.SiteId));
 
                 // The format lives on the deck itself, so a saved draft also moves the cached published version.
                 if (isConversion) _deckRepository.ClearEntityCache(deckId);

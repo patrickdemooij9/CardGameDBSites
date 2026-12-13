@@ -55,9 +55,11 @@ export type { DeckBuilderGroupApiModel } from './models/DeckBuilderGroupApiModel
 export type { DeckBuilderSlotAmountApiModel } from './models/DeckBuilderSlotAmountApiModel';
 export type { DeckBuilderSlotApiModel } from './models/DeckBuilderSlotApiModel';
 export type { DeckCardApiModel } from './models/DeckCardApiModel';
+export type { DeckCardChangeApiModel } from './models/DeckCardChangeApiModel';
 export type { DeckCardGroupApiModel } from './models/DeckCardGroupApiModel';
 export type { DeckCardImageRuleApiModel } from './models/DeckCardImageRuleApiModel';
 export type { DeckFolderApiModel } from './models/DeckFolderApiModel';
+export type { DeckHistoryEntryApiModel } from './models/DeckHistoryEntryApiModel';
 export type { DeckJsonCard } from './models/DeckJsonCard';
 export type { DeckJsonDeckCard } from './models/DeckJsonDeckCard';
 export type { DeckJsonFile } from './models/DeckJsonFile';
